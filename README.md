@@ -2,6 +2,8 @@
 Repositori on es penjaràn tots els problemes i recursos utilitzats durant el desenvolupament del projecte d'Enginyeria del Programari del grau d'Enginyeria de Dades a la UAB durant el curs 2026-27.
 
 
-## LOG TIMELINE
+## LOG CANVIS
 ### 29/11/2026
 - Exercici 1 afegit
+- Exercici 2 afegit
+- Exercici 3 afegit
