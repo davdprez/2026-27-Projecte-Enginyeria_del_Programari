@@ -1,2 +1,7 @@
 # 2026-27-Projecte-Enginyeria_del_Programari
 Repositori on es penjaràn tots els problemes i recursos utilitzats durant el desenvolupament del projecte d'Enginyeria del Programari del grau d'Enginyeria de Dades a la UAB durant el curs 2026-27.
+
+
+## LOG TIMELINE
+### 29/11/2026
+- Exercici 1 afegit
