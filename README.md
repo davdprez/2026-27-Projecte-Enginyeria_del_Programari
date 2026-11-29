@@ -6,4 +6,5 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 ### 29/11/2026
 - Exercici 1 afegit
 - Exercici 2 afegit
-- Exercici 3 afegit
+- Exercici 3a afegit
+- Exercici 3b afegit
