@@ -8,3 +8,5 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 - Exercici 2 afegit
 - Exercici 3a afegit
 - Exercici 3b afegit
+- Exercici 4 afegit
+- Exercici 5 afegit
