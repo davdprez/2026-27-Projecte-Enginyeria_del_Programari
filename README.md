@@ -16,6 +16,7 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 
 ### 02/12/2026
 * Exercici 1 modificat
+* Exercici 3a modificat
 * Exercici 3b modificat
 
 
