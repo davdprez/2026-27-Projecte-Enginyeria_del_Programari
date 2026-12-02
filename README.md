@@ -1,13 +1,8 @@
 # 2026-27-Projecte-Enginyeria\_del\_Programari
-
 Repositori on es penjaràn tots els problemes i recursos utilitzats durant el desenvolupament del projecte d'Enginyeria del Programari del grau d'Enginyeria de Dades a la UAB durant el curs 2026-27.
 
-
-
 ## LOG CANVIS
-
 ### 29/11/2026
-
 * Exercici 1 afegit
 * Exercici 2 afegit
 * Exercici 3a afegit
@@ -15,14 +10,13 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 * Exercici 4 afegit
 * Exercici 5 afegit
 
-
-
 ### 01/12/2026
-
 * Exercici 5 modificación
 * Exercici 6 afegit (només pdf dels diagrames)
 
-
+### 02/12/2026
+* Exercici 1 modificat
+* Exercici 3b modificat
 
 
 
