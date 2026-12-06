@@ -19,5 +19,16 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 * Exercici 3a modificat
 * Exercici 3b modificat
 
+### 03/12/2026
+* Exercici 8 afegit
+* Exercici 7 afegit
+* PWP exercicis 1,2,3a,3b,4,5,6
+
+### 04/12/2026
+* PWP acabat (últims detalls)
+
+### 05/12/2026
+* Exercici 9 afegit
+
 
 
