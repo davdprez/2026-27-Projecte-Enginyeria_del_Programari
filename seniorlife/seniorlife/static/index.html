@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeniorLife</title>
+<style>
+  :root { --ink:#111; --bg:#f3f4f6; --card:#fff; --line:#222; --sos:#c62828; --ok:#1b5e20; --muted:#555; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; font-size:20px;
+         background:var(--bg); color:var(--ink); padding-bottom:110px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px;
+           padding:14px 20px; background:#fff; border-bottom:2px solid var(--line); }
+  header h1 { margin:0; font-size:1.2em; }
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  h2 { margin:0 0 16px; }
+  .screen[hidden], [hidden] { display:none !important; }
+  button { font:inherit; font-weight:600; min-height:60px; padding:0 22px; border-radius:10px;
+           border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.primary { background:#000; color:#fff; }
+  button:disabled { background:#e5e7eb; color:#777; border-color:#aaa; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible { outline:4px solid #1565c0; outline-offset:2px; }
+  button.small { min-height:44px; font-size:.8em; }
+  input[type=text], input[type=email], input[type=password] {
+      width:100%; min-height:60px; font:inherit; padding:0 14px; border:2px solid var(--line);
+      border-radius:10px; margin:6px 0 16px; }
+  label { font-weight:600; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > * { flex:1; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .tile { min-height:150px; font-size:1.3em; background:#fff; }
+  .tile small { display:block; font-weight:400; color:var(--muted); font-size:.6em; margin-top:6px; }
+  .chip.on { background:#000; color:#fff; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:12px; padding:16px;
+          margin-bottom:14px; display:flex; gap:16px; align-items:center; justify-content:space-between; }
+  .card h3 { margin:0 0 4px; }
+  .card p { margin:0 0 8px; color:var(--muted); }
+  .tag { display:inline-block; background:#e5e7eb; border-radius:6px; padding:2px 10px; font-size:.8em; }
+  .center { text-align:center; padding:30px 10px; }
+  .big-icon { font-size:70px; }
+  #sosbar { position:fixed; left:0; right:0; bottom:0; padding:14px 20px; background:#fff;
+            border-top:2px solid var(--line); }
+  #sosbar button { width:100%; max-width:900px; display:block; margin:0 auto; background:var(--sos);
+                   color:#fff; border-color:#7f0000; font-size:1.2em; min-height:72px; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); max-width:90%;
+           background:#7f0000; color:#fff; padding:14px 22px; border-radius:10px; z-index:10; }
+  #toast.good { background:var(--ok); }
+  dialog { border:3px solid var(--line); border-radius:14px; font-size:1em; max-width:520px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .roles { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 18px; }
+  .alert-item { background:#fff3f3; border:2px solid var(--sos); border-radius:10px; padding:14px; margin-bottom:10px; }
+  .hint { color:var(--muted); font-size:.8em; }
+  @media (max-width:600px) { .tiles, .roles { grid-template-columns:1fr; } .card { flex-direction:column; align-items:stretch; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SeniorLife</h1>
+  <span id="clock"></span>
+  <button id="btn-logout" class="small" hidden>Surt de la sessió</button>
+</header>
+<div id="toast" role="alert" hidden></div>
+
+<main>
+  <!-- ACCÉS I REGISTRE -->
+  <section class="screen" id="screen-auth">
+    <div class="row" style="margin-bottom:18px">
+      <button id="tab-login" class="primary">Inicia sessió</button>
+      <button id="tab-register">Crea un compte nou</button>
+    </div>
+    <div id="form-login">
+      <label for="l-email">Correu o telèfon</label>
+      <input id="l-email" type="email" placeholder="correu@exemple.com" autocomplete="username">
+      <label for="l-pass">Contrasenya</label>
+      <input id="l-pass" type="password" autocomplete="current-password">
+      <button class="primary" id="btn-login" style="width:100%">Inicia sessió</button>
+      <p class="hint">Proves: david@exemple.com / david123 (persona gran) · maria@exemple.com / maria123 (familiar)</p>
+    </div>
+    <div id="form-register" hidden>
+      <label>Selecciona el teu rol</label>
+      <div class="roles" id="roles">
+        <button data-role="senior" class="chip on">Persona gran</button>
+        <button data-role="relative" class="chip">Familiar</button>
+        <button data-role="doctor" class="chip">Personal mèdic</button>
+        <button data-role="finance" class="chip">Finances</button>
+      </div>
+      <label for="r-name">Nom</label>
+      <input id="r-name" type="text" placeholder="Nom complet">
+      <label for="r-email">Correu</label>
+      <input id="r-email" type="email" placeholder="correu@exemple.com">
+      <label for="r-pass">Contrasenya (mínim 6 caràcters)</label>
+      <input id="r-pass" type="password" autocomplete="new-password">
+      <div id="r-senior-box" hidden>
+        <label for="r-senior">Correu de la persona gran (opcional)</label>
+        <input id="r-senior" type="email" placeholder="persona.gran@exemple.com">
+      </div>
+      <button class="primary" id="btn-register" style="width:100%">Registra't</button>
+    </div>
+  </section>
+
+  <!-- INICI PERSONA GRAN -->
+  <section class="screen" id="screen-home" hidden>
+    <h2 id="hello"></h2>
+    <div class="tiles">
+      <button class="tile" id="tile-groups">Grups Socials</button>
+      <button class="tile soon">Videotrucades<small>Pròximament</small></button>
+      <button class="tile soon">Dades Mèdiques<small>Pròximament</small></button>
+      <button class="tile soon">El meu Perfil<small>Pròximament</small></button>
+    </div>
+  </section>
+
+  <!-- CERCA DE GRUPS -->
+  <section class="screen" id="screen-search" hidden>
+    <div class="row" style="align-items:center;margin-bottom:12px">
+      <button class="go-home" style="flex:0 0 auto">Inici</button><h2 style="margin:0">Grups Socials</h2>
+    </div>
+    <label for="q">Cerca una activitat o tema</label>
+    <input id="q" type="text" placeholder="Cerca una activitat o tema">
+    <div class="row" id="cats" style="margin-bottom:18px">
+      <button data-cat="Passejades" class="chip">Passejades</button>
+      <button data-cat="Lectura" class="chip">Lectura</button>
+      <button data-cat="Jocs de taula" class="chip">Jocs de taula</button>
+      <button data-cat="Manualitats" class="chip">Manualitats</button>
+    </div>
+    <button class="primary" id="btn-search" style="width:100%">Cerca grups</button>
+  </section>
+
+  <!-- RESULTATS -->
+  <section class="screen" id="screen-results" hidden>
+    <h2>Grups disponibles</h2>
+    <div id="results"></div>
+    <div class="row">
+      <button id="btn-again">Cerca un altre grup</button>
+      <button class="go-home">Surt</button>
+    </div>
+  </section>
+
+  <!-- SENSE RESULTATS -->
+  <section class="screen center" id="screen-empty" hidden>
+    <div class="big-icon">🔍</div>
+    <h2>No hi ha grups disponibles per a aquesta cerca</h2>
+    <p>Prova de cercar amb un altre terme o selecciona una altra categoria d'activitat.</p>
+    <div class="row"><button id="btn-again2">Fes una altra cerca</button><button class="primary go-home">Torna a l'inici</button></div>
+  </section>
+
+  <!-- CONFIRMACIÓ -->
+  <section class="screen center" id="screen-confirm" hidden>
+    <div class="big-icon">✅</div>
+    <h2>T'has unit al grup correctament</h2>
+    <p id="confirm-text"></p>
+    <button class="primary go-home">Torna a l'inici</button>
+  </section>
+
+  <!-- SOS ENVIAT -->
+  <section class="screen center" id="screen-sos" hidden>
+    <div class="big-icon">🚨</div>
+    <h2>Alerta SOS enviada</h2>
+    <p>La teva família ha estat avisada. Mantén la calma.</p>
+    <button class="primary go-home">Torna a l'inici</button>
+  </section>
+
+  <!-- PANELL FAMILIAR -->
+  <section class="screen" id="screen-relative" hidden>
+    <h2 id="rel-title"></h2>
+    <p id="rel-sub" class="hint"></p>
+    <div id="notifs"></div>
+  </section>
+
+  <!-- ALTRES ROLS -->
+  <section class="screen center" id="screen-other" hidden>
+    <div class="big-icon">🛠️</div>
+    <h2 id="other-title"></h2>
+    <p>Aquest panell encara no està disponible en aquest MVP.</p>
+  </section>
+</main>
+
+<div id="sosbar" hidden><button id="btn-sos">Emergència / SOS</button></div>
+
+<dialog id="dlg-sos">
+  <h2>Vols enviar una alerta d'emergència?</h2>
+  <p>S'avisarà immediatament la teva família.</p>
+  <div class="row">
+    <button id="sos-cancel">Cancel·la</button>
+    <button id="sos-yes" style="background:var(--sos);color:#fff">Sí, envia l'SOS</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+let me = null, role = "senior", category = "", pollTimer = null, toastTimer = null;
+
+// escapa text abans de posar-lo dins d'innerHTML
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, headers: {"Content-Type": "application/json"},
+                                body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "Error inesperat.");
+  return data;
+}
+function toast(msg, good) {
+  const t = $("toast"); t.textContent = msg; t.className = good ? "good" : ""; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 5000);
+}
+// executa una acció i mostra l'error en català si falla
+async function safe(fn) { try { await fn(); } catch (e) { toast(e.message); } }
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
+  $("sosbar").hidden = !(me && me.role === "senior");
+  $("btn-logout").hidden = !me;
+  window.scrollTo(0, 0);
+}
+function clock() {
+  $("clock").textContent = new Date().toLocaleString("ca-ES", {hour:"2-digit", minute:"2-digit", day:"numeric", month:"short"});
+}
+setInterval(clock, 30000); clock();
+
+// ---------- sessió i pantalla inicial segons rol ----------
+function enter(user) {
+  me = user; clearInterval(pollTimer);
+  if (user.role === "senior") {
+    $("hello").textContent = "Hola, " + user.name.split(" ")[0];
+    show("screen-home");
+  } else if (user.role === "relative") {
+    $("rel-title").textContent = "Hola, " + user.name.split(" ")[0];
+    $("rel-sub").textContent = user.senior_name ? "Persona gran vinculada: " + user.senior_name
+                                                 : "Encara no tens cap persona gran vinculada.";
+    show("screen-relative"); loadNotifs();
+    pollTimer = setInterval(loadNotifs, 3000);       // el familiar rep l'SOS gairebé en directe
+  } else {
+    $("other-title").textContent = user.role === "doctor" ? "Panell del personal mèdic" : "Panell de Finances";
+    show("screen-other");
+  }
+}
+async function loadNotifs() {
+  try {
+    const { messages } = await api("/api/notifications");
+    $("notifs").innerHTML = messages.length
+      ? messages.slice().reverse().map(m => `<div class="alert-item">🚨 ${esc(m)}</div>`).join("")
+      : "<p>Cap avís de moment.</p>";
+  } catch (e) { /* sessió caducada: ho gestiona el següent clic */ }
+}
+
+// ---------- accés i registre ----------
+$("tab-login").onclick = () => { $("form-login").hidden = false; $("form-register").hidden = true;
+  $("tab-login").classList.add("primary"); $("tab-register").classList.remove("primary"); };
+$("tab-register").onclick = () => { $("form-login").hidden = true; $("form-register").hidden = false;
+  $("tab-register").classList.add("primary"); $("tab-login").classList.remove("primary"); };
+$("btn-login").onclick = () => safe(async () =>
+  enter(await api("/api/login", "POST", { email: $("l-email").value, password: $("l-pass").value })));
+document.querySelectorAll("#roles button").forEach(b => b.onclick = () => {
+  role = b.dataset.role;
+  document.querySelectorAll("#roles button").forEach(x => x.classList.toggle("on", x === b));
+  $("r-senior-box").hidden = role !== "relative";
+});
+$("btn-register").onclick = () => safe(async () => {
+  await api("/api/register", "POST", { role, name: $("r-name").value, email: $("r-email").value,
+                                       password: $("r-pass").value, senior_email: $("r-senior").value });
+  enter(await api("/api/login", "POST", { email: $("r-email").value, password: $("r-pass").value }));
+  toast("Compte creat correctament.", true);
+});
+$("btn-logout").onclick = () => safe(async () => {
+  await api("/api/logout", "POST"); me = null; clearInterval(pollTimer); show("screen-auth");
+});
+
+// ---------- CU03: grups socials ----------
+document.querySelectorAll(".go-home").forEach(b => b.onclick = () => enter(me));
+$("tile-groups").onclick = () => show("screen-search");
+document.querySelectorAll(".tile.soon").forEach(b => b.onclick = () => toast("Aquesta funció estarà disponible properament."));
+$("btn-again").onclick = $("btn-again2").onclick = () => show("screen-search");
+document.querySelectorAll("#cats button").forEach(b => b.onclick = () => {
+  category = category === b.dataset.cat ? "" : b.dataset.cat;      // clic de nou = desmarcar
+  document.querySelectorAll("#cats button").forEach(x => x.classList.toggle("on", x.dataset.cat === category));
+});
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-search").click(); });
+$("btn-search").onclick = () => safe(runSearch);
+
+async function runSearch() {
+  const { groups } = await api(`/api/groups?q=${encodeURIComponent($("q").value)}&category=${encodeURIComponent(category)}`);
+  if (!groups.length) return show("screen-empty");
+  $("results").innerHTML = groups.map(g => {
+    const label = g.joined ? "Ja hi ets" : g.full ? "Grup ple" : "Uneix-te al grup";
+    const dis = (g.joined || g.full) ? "disabled" : "";
+    return `<div class="card"><div><h3>${esc(g.name)}</h3><p>${esc(g.description)}</p>
+      <span class="tag">${esc(g.schedule)}</span> <span class="tag">${g.members}/${g.max_members} places</span></div>
+      <button class="primary" data-id="${g.id}" ${dis}>${label}</button></div>`;
+  }).join("");
+  $("results").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => safe(async () => {
+    const { message } = await api("/api/groups/join", "POST", { group_id: b.dataset.id });
+    $("confirm-text").textContent = message; show("screen-confirm");
+  }).catch(() => {}));
+  show("screen-results");
+}
+
+// ---------- alerta SOS (amb confirmació per evitar tocs accidentals) ----------
+$("btn-sos").onclick = () => $("dlg-sos").showModal();
+$("sos-cancel").onclick = () => $("dlg-sos").close();
+$("sos-yes").onclick = () => safe(async () => {
+  await api("/api/sos", "POST"); $("dlg-sos").close(); show("screen-sos");
+});
+
+// ---------- arrencada: recupera la sessió si ja n'hi havia una ----------
+api("/api/me").then(enter).catch(() => show("screen-auth"));
+</script>
+</body>
+</html>
