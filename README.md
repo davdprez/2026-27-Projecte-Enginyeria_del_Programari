@@ -30,5 +30,6 @@ Repositori on es penjaràn tots els problemes i recursos utilitzats durant el de
 ### 05/12/2026
 * Exercici 9 afegit
 
-
+### 14/12/2026
+* Wireframes afegit
 
